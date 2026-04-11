@@ -1,5 +1,5 @@
-#include "Jandula_Manager.h"
 #include "Jandula_Actuador_Puerta.h"
+#include <Jandula_Manager.h>
 #include <stdlib.h>
 
 // error encontrado: sirve para almacenar el error encontrado
@@ -26,7 +26,7 @@ void setup()
   testReles();
 
   // Setup del sistema
-  errorEncontrado = setupSistema();
+  setupSistema();
 }
 
 /**
@@ -54,7 +54,7 @@ void loop()
   if (errorEncontrado && (millis() - ultimoReintentoSetup >= 60000))
   {
     // Gestionamos el mensaje de error
-    registrarLog("ERROR", "Error encontrado. Esperamos 60 segundos antes de volver a hacer setup");
+    registrarLog(F("ERROR: Siguiente reintento en 60 segundos"));
 
     // ... actualizamos el tiempo del último reintento de setup
     ultimoReintentoSetup = millis();

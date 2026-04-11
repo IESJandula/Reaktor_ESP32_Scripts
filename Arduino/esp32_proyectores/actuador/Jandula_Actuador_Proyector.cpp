@@ -1,5 +1,4 @@
 #include "Jandula_Actuador_Proyector.h"
-#include <ArduinoJson.h>
 
 /*******************************************************/
 /****************** Variables globales *****************/

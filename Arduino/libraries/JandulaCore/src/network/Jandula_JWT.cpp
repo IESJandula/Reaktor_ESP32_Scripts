@@ -25,16 +25,16 @@ unsigned long expiracionTokenJWT = 0;
  * @note Si el token se obtiene correctamente, se retorna el token.
  * @note Si el token no se obtiene correctamente, se retorna un token vacío.
 */
-void obtenerTokenJWT(const String &urlFirebase, const String &clientId)
+void obtenerTokenJWT()
 {
   // Si el token no existe o ha expirado, se solicita un nuevo token
   if (tokenJWT == "" || tokenJWTExpirado())
   {
     // Mostramos un mensaje de advertencia
-    registrarLog("WARNING", "JWT inexistente o expirado. Solicitando nuevo token...");
+    registrarLog(F("WARNING: Solicitando nuevo token JWT, inexistente o expirado"));
 
     // Obtenemos el token de Firebase
-    obtenerTokenJWTInternal(urlFirebase, clientId);
+    obtenerTokenJWTInternal();
 
     // Si el token se obtiene correctamente, se actualiza el tiempo de expiración
     if (tokenJWT != "")
@@ -61,17 +61,13 @@ bool tokenJWTExpirado()
   time_t now;
   time(&now);
 
-  // Mostramos el valor de la fecha y hora actual y la expiración del token
-  String valor = "NOW: " + String(now) + " expiración: " + String(expiracionTokenJWT);
-  registrarLog("INFO", valor);
-
   // Se valida si el token ha expirado
   expirado = (expiracionTokenJWT == 0) || (now >= expiracionTokenJWT);
 
   // Si el token ha expirado, se muestra un mensaje de advertencia
   if (expirado)
   {
-    registrarLog("WARNING", "El token JWT ha expirado");
+    registrarLog(F("WARNING: Token JWT expirado"));
   }
 
   // Devolvemos true si el token ha expirado, false en caso contrario
@@ -85,25 +81,17 @@ bool tokenJWTExpirado()
  * 
  * @note Si el token no se obtiene correctamente, se muestra un mensaje de error
 */
-void obtenerTokenJWTInternal(const String &urlFirebase, const String &clientId)
+void obtenerTokenJWTInternal()
 {
   // Inicializamos la variable de token JWT
   tokenJWT = "";
 
-  // Mostramos un mensaje de inicio de obtención del token de Firebase
-  registrarLog("INFO", "Iniciando obtención del token de Firebase...");
-
   // Iniciamos la conexión HTTP
   HTTPClient httpJwt;
-  httpJwt.setTimeout(MAXIMO_INTENTOS_HTTP_JWT);
+  httpJwt.setTimeout(MAXIMO_INTENTOS_HTTP);
 
   // Inicializamos el dato de respuesta HTTP
   String httpResponseData = "";
-
-  // Mostramos los detalles de la petición
-  registrarLog("INFO", "Detalles de la petición para obtener el token JWT: ");
-  registrarLog("INFO", "-- Dirección del servidor: " + urlFirebase);
-  registrarLog("INFO", "-- X-CLIENT-ID: " + clientId);
 
   // Si se puede iniciar la conexión HTTP, se obtiene el token
   if (iniciarConexionHTTPConReintentos(httpJwt, urlFirebase))
@@ -118,7 +106,7 @@ void obtenerTokenJWTInternal(const String &urlFirebase, const String &clientId)
     if (httpResponseCode < 200 || httpResponseCode >= 300)
     {
       // Gestionamos el mensaje de error
-      registrarLog("ERROR", "La petición HTTP para obtener el token JWT de Firebase ha fallado. Código: " + String(httpResponseCode));
+      registrarLog("ERROR: HTTP obtener token JWT: " + String(httpResponseCode));
     }
     else
     {
@@ -129,15 +117,12 @@ void obtenerTokenJWTInternal(const String &urlFirebase, const String &clientId)
       if (httpResponseData.length() == 0)
       {
         // Gestionamos el mensaje de error
-        registrarLog("ERROR", "Se ha recibido una respuesta vacía del servidor para obtener el token JWT de Firebase");
+        registrarLog(F("ERROR: Respuesta vacía obtener token JWT"));
       }
       else
       {
         // Asignamos el token a la variable
         tokenJWT = httpResponseData;
-
-        // Mostramos el token JWT obtenido
-        registrarLog("INFO", "El token JWT de Firebase obtenido es: " + tokenJWT);
       }
     }
   }
@@ -159,9 +144,6 @@ void obtenerExpiracionJWT()
   // Inicializamos la variable de expiración del token
   expiracionTokenJWT = 0;
 
-  // Mostramos un mensaje de inicio de obtención de la expiración del token
-  registrarLog("INFO", "Iniciando obtención de la expiración del token...");
-
   // Obtenemos el payload del token por lo que tenemos que obtener el primer y segundo punto
   int firstDot = tokenJWT.indexOf('.');
   int secondDot = tokenJWT.indexOf('.', firstDot + 1);
@@ -170,7 +152,7 @@ void obtenerExpiracionJWT()
   if (firstDot < 0 || secondDot < 0)
   {
     // Gestionamos el mensaje de error
-    registrarLog("ERROR", "En la obtención de la expiración del token JWT, el token no es válido");
+    registrarLog(F("ERROR: Token no válido expiración JWT"));
   }
   else
   {
@@ -203,13 +185,10 @@ void obtenerExpiracionJWT()
     String decodedPayload = String((char*)decoded);
 
     // Deserializamos el payload
-    JsonDocument doc(512);
+    StaticJsonDocument<512> doc;
     deserializeJson(doc, decodedPayload);
 
     // Obtenemos la expiración del token JWT
     expiracionTokenJWT = doc["exp"];
-
-    // Mostramos la expiración del token JWT
-    registrarLog("INFO", "El token JWT expira en: " + obtenerFechaYHoraDesdeTimestamp(expiracionTokenJWT));
   }
 }

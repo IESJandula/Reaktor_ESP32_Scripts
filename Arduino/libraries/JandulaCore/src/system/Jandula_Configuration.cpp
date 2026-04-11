@@ -1,16 +1,6 @@
 #include "Jandula_Configuration.h"
 
 /*******************************************************/
-/****************** Variables globales *****************/
-/*******************************************************/
-
-// sistemaArchivosLittleFSInicializado: sirve para indicar si el sistema de archivos LittleFS está inicializado
-bool sistemaArchivosLittleFSAccesible = false;
-
-// sdYFicheroConfiguracionAccesible: sirve para indicar si la tarjeta SD es accesible junto con el acceso al fichero de configuración
-bool sdYFicheroConfiguracionAccesible = false;
-
-/*******************************************************/
 /*********************** Funciones *********************/
 /*******************************************************/
 
@@ -63,9 +53,6 @@ bool validarSiConexionLittleFSEsAccesible()
   // Inicializamos el valor de error encontrado
   bool errorEncontrado = false;
 
-  // Mostramos el mensaje de inicio de validación del sistema de archivos LittleFS
-  registrarLog("INFO", "Comenzando la validación del sistema de archivos LittleFS");
-
   // Validamos si el sistema de archivos LittleFS es accesible
   sistemaArchivosLittleFSAccesible = LittleFS.begin();
 
@@ -82,12 +69,7 @@ bool validarSiConexionLittleFSEsAccesible()
       errorEncontrado = true;
 
       // Mostramos un mensaje de error
-      registrarLog("FATAL", "No se ha podido formatear y montar el sistema de archivos LittleFS");
-    }
-    else
-    {
-      // Mostramos un mensaje de información
-      registrarLog("INFO", "El sistema de archivos LittleFS se ha formateado y montado correctamente");
+      registrarLog(F("FATAL: No formateado y montado LittleFS"));
     }
   }
 
@@ -128,7 +110,7 @@ bool validarSiConexionLittleFSEsAccesible()
       errorEncontrado = true;
 
       // Mostramos un mensaje de error
-      registrarLog("FATAL", "El fichero de configuración de la tarjeta SD no es accesible");
+      registrarLog(F("FATAL: No accesible SD y fichero configuración"));
     }
   }
 
@@ -146,10 +128,6 @@ void compararYCopiarFicherosSDyLittleFS()
   // Validamos si el fichero existe en el sistema de archivos LittleFS
   bool ficheroLocalLitleFSEncontrado = LittleFS.exists(RUTA_FICHERO_CONFIGURACION);
   
-  // Mostramos si el fichero de configuración existe en el sistema de archivos LittleFS y en la tarjeta SD
-  String ficheroLittleYsdEncontrados = "fichero de configuración en LittleFS encontrado?: " + String(ficheroLocalLitleFSEncontrado) + ", fichero de configuración en la tarjeta SD encontrado?: " + String(sdYFicheroConfiguracionAccesible) ;
-  registrarLog("INFO", ficheroLittleYsdEncontrados);
-
   // Si el fichero local existe y el fichero en la tarjeta SD existe ...
   if (ficheroLocalLitleFSEncontrado && sdYFicheroConfiguracionAccesible)
   {
@@ -171,9 +149,6 @@ void compararYCopiarFicherosSDyLittleFS()
     // Si el fichero de configuración en la tarjeta SD existe, ...
     // ... copiamos el fichero de configuración de la tarjeta SD al sistema de archivos LittleFS
     copiarFicheroDeSDaLittleFS();
-    
-    // Mostramos el timestamp de modificación del fichero de configuración en la tarjeta SD
-    registrarLog("INFO", "Nueva estampa de tiempo del fichero de configuración en la tarjeta SD guardada");
   }
 }
 
@@ -202,7 +177,7 @@ unsigned long obtenerTimestampFicheroConfiguracionLittleFS()
    else
    {
      // ... mostramos un mensaje de advertencia
-     registrarLog("WARNING", "No se encontró timestamp en el fichero de configuración en el sistema de archivos LittleFS");
+     registrarLog(F("WARNING: Sin timestamp en fichero configuración LittleFS"));
    }
  
    // Devolvemos el timestamp
@@ -218,28 +193,12 @@ unsigned long obtenerTimestampFicheroConfiguracionLittleFS()
  */
 void compararTimeStampsYcopiarSiFicherosSDyLittleFSSonDiferentes(unsigned long estampaTiempoLocalFicheroLittleFS, unsigned long estampaTiempoFicheroSD)
 {
-  // Mostramos el timestamp de modificación del fichero en el sistema de archivos LittleFS
-  registrarLog("INFO", "Última modificación del fichero de configuración local: " + obtenerFechaYHoraDesdeTimestamp(estampaTiempoLocalFicheroLittleFS));
-
-  // Mostramos el timestamp de modificación del fichero en la tarjeta SD
-  registrarLog("INFO", "Última modificación del fichero de configuración en la tarjeta SD: " + obtenerFechaYHoraDesdeTimestamp(estampaTiempoFicheroSD));
-
   // Si la tarjeta SD tiene un timestamp de modificación más reciente que 
   // el fichero de configuración en el sistema de archivos LittleFS, entonces ...
   if (estampaTiempoFicheroSD > estampaTiempoLocalFicheroLittleFS)
   {
     // ... copiamos el fichero de configuración de la tarjeta SD al sistema de archivos LittleFS
     copiarFicheroDeSDaLittleFS();
-
-    // Mostramos un mensaje de resultado
-    registrarLog("INFO", "Copiado el fichero de configuración de la tarjeta SD al sistema de archivos LittleFS guardado");
-  }
-  else
-  {
-    // Si el fichero de configuración en el sistema de archivos LittleFS tiene
-    // un timestamp de modificación más reciente que el fichero de configuración en la tarjeta SD ó ...
-    // ... si tiene ambos el mismo timestamp de modificación, entonces no hay que hacer nada
-    registrarLog("INFO", "Los timestamps de modificación del fichero de configuración son iguales");
   }
 }
 
@@ -292,31 +251,6 @@ void sobreescribirEstampaTiempoEnFichero(unsigned long timestamp)
 
   // Cerramos el fichero de configuración en el sistema de archivos LittleFS
   ficheroLittleFS.close();
-
-  // Mostramos un mensaje de resultado
-  registrarLog("INFO", "Estampa de tiempo escrita correctamente en fichero de configuración LittleFS");
-}
- 
-/**
- * Convierte un timestamp UNIX a una cadena de fecha y hora formateada
- * 
- * @param timestamp: timestamp UNIX
- * @return fechaYHoraFormateada: cadena de fecha y hora formateada
- */
-String obtenerFechaYHoraDesdeTimestamp(unsigned long timestamp)
-{
-  // Convertimos el timestamp UNIX a un tiempo_t
-  time_t timeStamp = (time_t)timestamp;
-
-  // Convertimos el tiempo_t a una estructura tm
-  struct tm* timeinfo = localtime(&timeStamp);
-
-  // Formateamos la fecha y hora
-  char fechaYHoraFormateada[30];
-  strftime(fechaYHoraFormateada, sizeof(fechaYHoraFormateada), "%Y-%m-%d %H:%M:%S", timeinfo);
-
-  // Devolvemos la fecha y hora formateada
-  return fechaYHoraFormateada;
 }
  
 /*******************************************************/
@@ -382,7 +316,7 @@ bool parseaFicheroConfiguracionBaseValidarCamposRellenos()
   bool errorEncontrado = false;
 
   // Creamos un String para almacenar el error encontrado
-  String errorString = "Campos vacíos: ";
+  String errorString = "Vacíos: ";
 
   // Si el SSID no está relleno ...
   if (wifiSSID.length() == 0)
@@ -393,11 +327,6 @@ bool parseaFicheroConfiguracionBaseValidarCamposRellenos()
     // Añadimos el error encontrado al String de errores
     errorString += "SSID ";
   }
-  else
-  {
-    // Mostramos la SSID
-    registrarLog("INFO", "SSID: " + wifiSSID);
-  }
 
   // Si la URL de Firebase no está rellena ...
   if (urlFirebase.length() == 0)
@@ -406,12 +335,7 @@ bool parseaFicheroConfiguracionBaseValidarCamposRellenos()
     errorEncontrado = true;
 
     // Añadimos el error encontrado al String de errores
-    errorString += "URL de Firebase ";
-  }
-  else
-  {
-    // Mostramos la URL de Firebase
-    registrarLog("INFO", "URL de Firebase: " + urlFirebase);
+    errorString += "URL Firebase ";
   }
 
   // Si el ID del cliente no está relleno ...
@@ -421,24 +345,14 @@ bool parseaFicheroConfiguracionBaseValidarCamposRellenos()
     errorEncontrado = true;
 
     // Añadimos el error encontrado al String de errores
-    errorString += "ID del cliente ";
-  }
-  else
-  {
-    // Mostramos el ID del cliente
-    registrarLog("INFO", "ID del cliente: " + clientId);
+    errorString += "ID cliente ";
   }
  
   // Si se encontró algún error ...
   if (errorEncontrado)
   {
     // Mostramos un mensaje de error
-    registrarLog("FATAL", errorString);
-  }
-  else
-  {
-    // Mostramos un mensaje de información
-    registrarLog("INFO", "Todos los campos del fichero de configuración (BASE) están rellenos");
+    registrarLog("FATAL: " + errorString);
   }
 
   // Devolvemos el valor de error encontrado

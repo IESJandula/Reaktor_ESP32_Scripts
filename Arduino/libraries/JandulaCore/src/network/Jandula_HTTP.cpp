@@ -19,9 +19,6 @@ bool sincronizarHoraConServidorNTP()
 
   bool sincronizacionRealizada = false;
 
-  // Mostramos un mensaje de inicio de sincronización
-  registrarLog("INFO", "Iniciando sincronización de la hora con el servidor NTP");
-
   // Iniciamos la sincronización de la hora con el servidor NTP
   configTzTime(TZ_INFO, "pool.ntp.org", "time.nist.gov", "time.google.com");
 
@@ -40,9 +37,6 @@ bool sincronizarHoraConServidorNTP()
     // Si no se obtiene la fecha y hora correctamente, se reintenta la sincronización
     if (!sincronizacionRealizada)
     {
-      // Mostramos un mensaje de error y se incrementa el contador de intentos
-      registrarLog("INFO", ".");
-
       // Incrementamos el contador de intentos
       intentos++;
 
@@ -62,9 +56,6 @@ bool sincronizarHoraConServidorNTP()
       // %M: Minuto (2 dígitos)
       // %S: Segundo (2 dígitos)
       strftime(formattedDate, sizeof(formattedDate), "%Y-%m-%d %H:%M:%S", &timeinfo);
-
-      // Mostramos el mensaje de sincronización correcta
-      registrarLog("INFO", "Fecha y hora sincronizada correctamente: " + String(formattedDate));
     }
   }
 
@@ -76,7 +67,7 @@ bool sincronizarHoraConServidorNTP()
     errorEncontrado = true;
 
     // Mostramos un mensaje de error
-    registrarLog("FATAL", "No se ha podido obtener la fecha y hora del servidor NTP después de varios intentos.");
+    registrarLog(F("FATAL: No sincronizó NTP"));
   }
 
   // Devolvemos el valor de error encontrado
@@ -99,7 +90,7 @@ bool iniciarConexionHTTPConReintentos(HTTPClient& http, const String& url)
   int intentos = 0;
  
   // Intentamos establecer la conexión HTTP con reintentos
-  while (!conexionEstablecida && intentos < MAXIMO_INTENTOS_HTTP_CONEXION)
+  while (!conexionEstablecida && intentos < MAXIMO_INTENTOS_HTTP)
   {
     // Intentamos establecer la conexión HTTP
     conexionEstablecida = http.begin(url);
@@ -107,9 +98,6 @@ bool iniciarConexionHTTPConReintentos(HTTPClient& http, const String& url)
     // Si la conexión se establece correctamente, se sale del bucle
     if (!conexionEstablecida)
     {
-      // Si la conexión no se establece correctamente, se muestra un punto de espera que indica un intento fallido
-      registrarLog("INFO", ".");
-      
       // Incrementamos el contador de intentos
       intentos++;
 
@@ -121,7 +109,7 @@ bool iniciarConexionHTTPConReintentos(HTTPClient& http, const String& url)
   if (!conexionEstablecida)
   {
     // Gestionamos el mensaje de error
-    registrarLog("ERROR", "No se pudo establecer conexión HTTP para acceder a la web: " + url);
+    registrarLog("ERROR: No estableció conexión HTTP: " + url);
   }
 
   // Devolvemos true si la conexión se establece correctamente

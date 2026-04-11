@@ -8,18 +8,12 @@
 /**
  * Conecta el ESP32 a la red WiFi.
  * 
- * @param wifiSSID: SSID de la red WiFi
- * @param wifiPassword: contraseña de la red WiFi
- * 
  * @return bool: true si se encontró un error, false si no se encontró ningún error
  */
-bool conectarWiFi(const String &wifiSSID, const String &wifiPassword)
+bool conectarWiFi()
 {
     // Inicializamos el valor de error encontrado
     bool errorEncontrado = false;
-
-    // Mostramos un mensaje de inicio de conexión
-    registrarLog("INFO", "Iniciando conexión a la red WiFi SSID: " + wifiSSID);
 
     // Conectamos a la red WiFi
     WiFi.mode(WIFI_STA);
@@ -31,9 +25,6 @@ bool conectarWiFi(const String &wifiSSID, const String &wifiPassword)
     // Intentamos conectar a la red WiFi
     while (WiFi.status() != WL_CONNECTED && intentos < 30)
     {
-        // Mostramos un punto de espera
-        registrarLog("INFO", ".");
-
         // Incrementamos el contador de intentos
         intentos++;
 
@@ -48,15 +39,7 @@ bool conectarWiFi(const String &wifiSSID, const String &wifiPassword)
         errorEncontrado = true;
 
         // Mostramos un mensaje de error
-        registrarLog("FATAL", "No se pudo conectar a la red WiFi");
-    }
-    else
-    {
-        // Mostramos un mensaje de conexión correcta
-        registrarLog("INFO", "Conectado a la red WiFi");
-
-        // Mostramos la IP de la red WiFi
-        registrarLog("INFO", "IP de la red WiFi: " + WiFi.localIP().toString());
+        registrarLog(F("FATAL: No conectado WiFi"));
     }
 
     // Devolvemos el valor de error encontrado
