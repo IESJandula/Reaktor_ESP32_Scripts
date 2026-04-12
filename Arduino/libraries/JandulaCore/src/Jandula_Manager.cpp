@@ -1,7 +1,5 @@
 #include "Jandula_Manager.h"
 
-#include "Jandula_Commons.h"
-
 /*****************************************************************/
 /******************** Funciones del Manager **********************/
 /*****************************************************************/
@@ -33,12 +31,6 @@ bool setupJandulaBase()
   // Si no se encontró ningún error mientras se sincronizó la hora con el servidor NTP ...
   if (!errorEncontrado)
   {
-    // Obtenemos la dirección MAC de la tarjeta WiFi
-    macAddress = WiFi.macAddress();
-
-    // Mostramos la dirección MAC del ESP32
-    registrarLog("INFO: Dirección MAC: " + macAddress);
-
     // Obtenemos el token de Firebase
     obtenerTokenJWT();
   }

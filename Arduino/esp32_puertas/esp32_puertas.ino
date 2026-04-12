@@ -1,6 +1,4 @@
 #include "Jandula_Actuador_Puerta.h"
-#include <Jandula_Manager.h>
-#include <stdlib.h>
 
 // error encontrado: sirve para almacenar el error encontrado
 bool errorEncontrado = false;
@@ -26,7 +24,7 @@ void setup()
   testReles();
 
   // Setup del sistema
-  setupSistema();
+  errorEncontrado = setupSistema();
 }
 
 /**
@@ -60,33 +58,14 @@ void loop()
     ultimoReintentoSetup = millis();
 
     // ... reintentamos el setup
-    setupSistema();
+    errorEncontrado = setupSistema();
   }
   else if (!errorEncontrado && millis() - ultimoCheckAcciones >= 10000)
   {
     // Actualizamos el tiempo del último check de acciones
     ultimoCheckAcciones = millis();
     
-    // Validamos si hay acción pendiente
-    AccionPendiente accionPendiente = validarSiHayAccionPendiente();
-
-    // Gestionamos la apertura de la puerta si hay una acción pendiente
-    gestionarAperturaPuerta(accionPendiente);
-  }
-}
-
-/**
- * Función que realiza el setup del sistema
- */
-void setupSistema()
-{
-  // Inicializamos la biblioteca Jandula Base
-  errorEncontrado = setupJandulaBase();
-
-  // Si no hay ningún error general ...
-  if (!errorEncontrado)
-  {
-    // Inicializamos la biblioteca Jandula Actuador Puerta
-    errorEncontrado = setupJandulaActuadorPuerta();
+    // Ejecutamos el bucle principal del sistema
+    loopSistema();
   }
 }

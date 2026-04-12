@@ -3,33 +3,48 @@
 // Biblioteca de Arduino
 #include <Arduino.h>
 
-// BluetoothSerial: sirve para manejar la comunicación Bluetooth
-#include <BluetoothSerial.h>
+// WiFi: sirve para manejar la comunicación WiFi
+#include <WiFi.h>
 
 // Jandula_Timestamp: gestión de estampas de tiempo
 #include "Jandula_Timestamp.h"
 
 /*******************************************************/
+/******************** Constantes ***********************/
+/*******************************************************/
+
+// Máximo de logs: configuramos el número máximo de logs en memoria
+#define MAX_LOGS 50
+
+// Tamaño de la línea de log: definimos el tamaño máximo de cada línea
+#define LOG_LINE_SIZE 128
+
+/*******************************************************/
 /**************** Variables Globales *******************/
 /*******************************************************/
 
-// SerialBT: sirve para almacenar el objeto BluetoothSerial
-extern BluetoothSerial SerialBT;
+// serverWiFi: usamos este servidor para exponer los logs por WiFi
+extern WiFiServer serverWiFi;
+
+// logBuffer: almacenamos los logs en un buffer circular en memoria (formato char para optimizar)
+extern char logBuffer[MAX_LOGS][LOG_LINE_SIZE];
+
+// logIndex: llevamos el control de la posición actual en el buffer circular
+extern int logIndex;
 
 /*******************************************************/
 /********* Funciones relacionadas con los logs *********/
 /*******************************************************/
 
 /**
- * Inicializa el logging
+ * Inicializamos el sistema de logging
  * 
- * @param macAddress: dirección MAC del ESP32
  * @return void
  */
-void inicializarLogging(const String &macAddress);
+void inicializarLogging();
 
 /**
- * Registra una línea de log en Serial y en SD con rollover
+ * Registramos una línea de log en memoria y por Serial
  *
  * @param mensaje: mensaje del log
  * @return void
@@ -37,9 +52,16 @@ void inicializarLogging(const String &macAddress);
 void registrarLog(const String& mensaje);
 
 /**
- * Envía un mensaje vía Bluetooth
+ * Enviamos los logs almacenados en el buffer circular a través del servidor WiFi
  * 
- * @param mensaje: mensaje a enviar
  * @return void
  */
-void enviarMensajeBluetooth(const String &mensaje);
+void enviarLogsWiFi();
+
+/**
+ * Enviamos los logs almacenados en el buffer circular a un cliente WiFi concreto
+ * 
+ * @param cliente: cliente WiFi
+ * @return void
+ */
+void enviarLogsWiFiCliente(WiFiClient& cliente);

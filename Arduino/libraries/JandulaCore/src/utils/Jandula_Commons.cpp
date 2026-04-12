@@ -4,9 +4,6 @@
 /**************** Variables globales *******************/
 /*******************************************************/
 
-// macAddress: sirve para almacenar la dirección MAC del ESP32
-String macAddress = "";
-
 // wifiSSID: sirve para almacenar el SSID de la red WiFi
 String wifiSSID = "";
 
@@ -18,6 +15,12 @@ String urlFirebase = "";
 
 // clientId: sirve para almacenar el ID del cliente de Firebase
 String clientId = "";
+
+// macAddress: sirve para almacenar la dirección MAC del ESP32
+String macAddress = "";
+
+// ipAddress: sirve para almacenar la dirección IP del ESP32
+String ipAddress = "";
 
 // sistemaArchivosLittleFSAccesible: sirve para indicar si el sistema de archivos LittleFS es accesible
 bool sistemaArchivosLittleFSAccesible = false;

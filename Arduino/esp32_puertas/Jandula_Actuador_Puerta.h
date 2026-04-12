@@ -12,6 +12,9 @@
 // Jandula_HTTP: envío de peticiones HTTP
 #include <Jandula_Manager.h>
 
+// Jandula_Commons: constantes y variables globales comunes a todos los ficheros
+#include <Jandula_Commons.h>
+
 /************************************************/
 /************ Estructuras de datos **************/
 /************************************************/
@@ -77,11 +80,11 @@ extern String urlAvisoServidorAccionEstado;
 /************************************************/
 
 /**
- * Realiza la inicialización de los diferentes componentes del actuador de la puerta
+ * Función que realiza el setup del sistema
  * 
  * @return bool: true si se encontró un error, false si no se encontró ningún error
  */
-bool setupJandulaActuadorPuerta();
+bool setupSistema();
 
 /**
  * Carga la configuración desde el fichero de configuración de la biblioteca Jandula Actuador Puerta y la valida
@@ -96,6 +99,13 @@ bool parseaFicheroConfiguracionJandulaActuadorPuerta();
  * @return bool: true si se encontró un error, false si no se encontró ningún error
  */
 bool parseaFicheroConfiguracionJandulaActuadorPuertaValidarCamposRellenos();
+
+/**
+ * Función que realiza el bucle principal del sistema
+ * 
+ * @return void
+ */
+void loopSistema();
 
 /**
  * Valida si hay una acción pendiente

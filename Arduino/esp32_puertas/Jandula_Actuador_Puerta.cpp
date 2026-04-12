@@ -15,14 +15,24 @@ String urlAvisoServidorAccionEstado = "";
 /***************************************************************************/
 
 /**
- * Realiza la inicialización de los diferentes componentes del actuador de la puerta
+ * Función que realiza el setup del sistema
  * 
  * @return bool: true si se encontró un error, false si no se encontró ningún error
  */
-bool setupJandulaActuadorPuerta()
+bool setupSistema()
 {
-    // Cargamos la configuración desde el fichero de configuración del actuador de la puerta
-    return parseaFicheroConfiguracionJandulaActuadorPuerta();
+  // Inicializamos la biblioteca Jandula Base
+  bool errorEncontrado = setupJandulaBase();
+ 
+  // Si no hay ningún error general ...
+  if (!errorEncontrado)
+  {
+    // Cargamos la configuración desde el fichero de configuración de la biblioteca Jandula Actuador Puerta y la validamos
+    errorEncontrado = parseaFicheroConfiguracionJandulaActuadorPuerta() && parseaFicheroConfiguracionJandulaActuadorPuertaValidarCamposRellenos();
+  }
+
+  // Devolvemos el valor de error encontrado
+  return errorEncontrado;
 }
 
 /*******************************************************/
@@ -117,8 +127,25 @@ bool parseaFicheroConfiguracionJandulaActuadorPuertaValidarCamposRellenos()
  }
 
 /*************************************************/
-/** Funciones propias del actuador de la puerta **/
+/** Funciones propias del loop del sistema *******/
 /*************************************************/
+
+/**
+ * Función que realiza el bucle principal del sistema
+ * 
+ * @return void
+ */
+void loopSistema()
+{
+    // Validamos si hay acción pendiente
+    AccionPendiente accionPendiente = validarSiHayAccionPendiente();
+
+    // Gestionamos la apertura de la puerta si hay una acción pendiente
+    gestionarAperturaPuerta(accionPendiente);
+
+    // Enviamos los logs a través del servidor WiFi
+    enviarLogsWiFi();
+}
 
 /**
  * Valida si hay una acción pendiente
@@ -149,8 +176,9 @@ AccionPendiente validarSiHayAccionPendiente()
         // Añadimos el header de autorización
         httpValidacionAccionPendiente.addHeader("Authorization", "Bearer " + tokenJWT);
 
-        // Añadimos el header de MAC
-        httpValidacionAccionPendiente.addHeader("mac", macAddress);
+        // Añadimos el header de dirección IP y MAC del ESP32
+        httpValidacionAccionPendiente.addHeader("ipAddress", ipAddress);
+        httpValidacionAccionPendiente.addHeader("macAddress", macAddress);
 
         // Enviamos la petición
         int httpResponseCode = httpValidacionAccionPendiente.POST("");

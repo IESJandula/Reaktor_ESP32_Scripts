@@ -41,6 +41,20 @@ bool conectarWiFi()
         // Mostramos un mensaje de error
         registrarLog(F("FATAL: No conectado WiFi"));
     }
+    else
+    {
+        // Obtenemos la dirección IP del ESP32
+        ipAddress = WiFi.localIP().toString();
+
+        // Obtenemos la dirección MAC de la tarjeta WiFi
+        macAddress = WiFi.macAddress();
+
+        // Mostramos la dirección IP y MAC del ESP32
+        registrarLog("INFO: Dirección IP: " + ipAddress + " - Dirección MAC: " + macAddress);
+
+        // Inicializamos el logging para que se envíen los logs a través del servidor WiFi
+        inicializarLogging();
+    }
 
     // Devolvemos el valor de error encontrado
     return errorEncontrado;
