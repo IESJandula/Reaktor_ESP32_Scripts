@@ -71,6 +71,11 @@ bool validarSiConexionLittleFSEsAccesible()
       // Mostramos un mensaje de error
       registrarLog(F("FATAL: No formateado y montado LittleFS"));
     }
+    else
+    {
+      // Mostramos un mensaje de éxito
+      registrarLog(F("INFO: LittleFS accesible"));
+    }
   }
 
   // Devolvemos el valor de error encontrado
@@ -111,6 +116,11 @@ bool validarSiConexionLittleFSEsAccesible()
 
       // Mostramos un mensaje de error
       registrarLog(F("FATAL: No accesible SD y fichero configuración"));
+    }
+    else
+    {
+      // Mostramos un mensaje de éxito
+      registrarLog(F("INFO: SD y fichero configuración accesibles"));
     }
   }
 
@@ -233,6 +243,9 @@ void copiarFicheroDeSDaLittleFS()
 
   // Cerramos el fichero de configuración de la tarjeta SD
   ficheroSD.close();
+
+  // Mostramos un mensaje de éxito
+  registrarLog(F("INFO: Fichero de configuración copiado de SD a LittleFS"));
 }
  
 /**
@@ -251,6 +264,9 @@ void sobreescribirEstampaTiempoEnFichero(unsigned long timestamp)
 
   // Cerramos el fichero de configuración en el sistema de archivos LittleFS
   ficheroLittleFS.close();
+
+  // Mostramos un mensaje de éxito
+  registrarLog(F("INFO: Timestamp sobreescrito en fichero de configuración LittleFS"));
 }
  
 /*******************************************************/

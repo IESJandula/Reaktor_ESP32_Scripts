@@ -1,15 +1,5 @@
 #include "Jandula_JWT.h"
 
-/*******************************************************/
-/****************** Variables globales *****************/
-/*******************************************************/
-
-// tokenJWT: sirve para almacenar el token JWT de Firebase
-String tokenJWT = "";
-
-// expiracionTokenJWT: sirve para almacenar la fecha de expiración del token JWT
-unsigned long expiracionTokenJWT = 0;
-
 /*********************************************************************/
 /******** Funciones relacionadas con el Token Firebase JWT ***********/
 /*********************************************************************/

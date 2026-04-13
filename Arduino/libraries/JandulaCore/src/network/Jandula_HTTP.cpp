@@ -69,6 +69,12 @@ bool sincronizarHoraConServidorNTP()
     // Mostramos un mensaje de error
     registrarLog(F("FATAL: No sincronizó NTP"));
   }
+  else
+  {
+    // Mostramos un mensaje de sincronización correcta
+    registrarLog(F("INFO: Sincronización NTP correcta"));
+  }
+
 
   // Devolvemos el valor de error encontrado
   return errorEncontrado;
@@ -110,6 +116,11 @@ bool iniciarConexionHTTPConReintentos(HTTPClient& http, const String& url)
   {
     // Gestionamos el mensaje de error
     registrarLog("ERROR: No estableció conexión HTTP: " + url);
+  }
+  else
+  {
+    // Mostramos un mensaje de conexión establecida
+    registrarLog("INFO: Conexión HTTP establecida: " + url);
   }
 
   // Devolvemos true si la conexión se establece correctamente

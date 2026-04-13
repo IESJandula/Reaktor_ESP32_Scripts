@@ -27,3 +27,9 @@ bool sistemaArchivosLittleFSAccesible = false;
 
 // sdYFicheroConfiguracionAccesible: sirve para indicar si la tarjeta SD es accesible junto con el acceso al fichero de configuración
 bool sdYFicheroConfiguracionAccesible = false;
+
+// tokenJWT: sirve para almacenar el token JWT de Firebase
+String tokenJWT = "";
+
+// expiracionTokenJWT: sirve para almacenar la fecha de expiración del token JWT
+unsigned long expiracionTokenJWT = 0;

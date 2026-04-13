@@ -23,6 +23,9 @@ void setup()
   // Test de los relés
   testReles();
 
+  // Inicializamos el sistema de logging
+  inicializarLogging();
+
   // Setup del sistema
   errorEncontrado = setupSistema();
 }
@@ -48,6 +51,9 @@ void testReles()
  */
 void loop()
 {
+  // Gestionamos el logging
+  loopLogging();
+
   // Si hay ningún error general se hace un delay de 60 segundos
   if (errorEncontrado && (millis() - ultimoReintentoSetup >= 60000))
   {

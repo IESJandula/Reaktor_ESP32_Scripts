@@ -142,9 +142,6 @@ void loopSistema()
 
     // Gestionamos la apertura de la puerta si hay una acción pendiente
     gestionarAperturaPuerta(accionPendiente);
-
-    // Enviamos los logs a través del servidor WiFi
-    enviarLogsWiFi();
 }
 
 /**
@@ -154,6 +151,9 @@ void loopSistema()
  */
 AccionPendiente validarSiHayAccionPendiente()
 {
+    // Mostramos un mensaje de inicio de la función
+    registrarLog(F("INFO: Validando si hay una acción pendiente"));
+
     // Inicializamos la estructura de datos AccionPendiente
     AccionPendiente accionPendiente;
     accionPendiente.accionId  = 0;
@@ -258,6 +258,11 @@ AccionPendiente validarSiHayAccionPendienteParsearRespuesta(const String& bodyRe
         {
             accionPendiente.hayAccion = true;
         }
+        else
+        {
+            // Mostramos un mensaje de éxito
+            registrarLog(F("INFO: No hay una acción pendiente"));
+        }
     }
 
     // Devolvemos la estructura de datos AccionPendiente
@@ -281,6 +286,9 @@ void gestionarAperturaPuerta(AccionPendiente accionPendiente)
 
         // Avisa al servidor del estado de la acción
         gestionarAccionEstadoRealizadaAvisoServidor(accionPendiente.accionId);
+
+        // Mostramos un mensaje de éxito
+        registrarLog(F("INFO: Apertura de la puerta realizada"));
     }
 }
 

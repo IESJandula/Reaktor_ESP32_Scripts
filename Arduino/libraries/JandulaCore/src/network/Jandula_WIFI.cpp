@@ -16,7 +16,6 @@ bool conectarWiFi()
     bool errorEncontrado = false;
 
     // Conectamos a la red WiFi
-    WiFi.mode(WIFI_STA);
     WiFi.begin(wifiSSID.c_str(), wifiPassword.c_str());
 
     // Inicializamos el contador de intentos
@@ -46,14 +45,8 @@ bool conectarWiFi()
         // Obtenemos la dirección IP del ESP32
         ipAddress = WiFi.localIP().toString();
 
-        // Obtenemos la dirección MAC de la tarjeta WiFi
-        macAddress = WiFi.macAddress();
-
         // Mostramos la dirección IP y MAC del ESP32
-        registrarLog("INFO: Dirección IP: " + ipAddress + " - Dirección MAC: " + macAddress);
-
-        // Inicializamos el logging para que se envíen los logs a través del servidor WiFi
-        inicializarLogging();
+        registrarLog("INFO: Conexión a Internet establecida. Dirección IP: " + ipAddress);
     }
 
     // Devolvemos el valor de error encontrado
